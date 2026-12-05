@@ -27,7 +27,9 @@ def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
             raise ValueError(f"Invalid YAML in {path}: {exc}") from exc
 
     if not isinstance(config, dict):
-        raise ValueError(f"Configuration in {path} must be a YAML mapping")
+        raise ValueError(  # noqa: TRY004 (ValueError is the documented error)
+            f"Configuration in {path} must be a YAML mapping"
+        )
 
     missing = [s for s in REQUIRED_SECTIONS if s not in config]
     if missing:
