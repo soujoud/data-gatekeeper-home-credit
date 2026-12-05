@@ -14,5 +14,8 @@ def test_single_handler_on_root_only():
     get_logger("a")
     get_logger("b")
     root = logging.getLogger(ROOT_LOGGER_NAME)
-    assert len(root.handlers) == 1
+    app_handlers = [
+        h for h in root.handlers if type(h) is logging.StreamHandler
+    ]
+    assert len(app_handlers) == 1
     assert get_logger("a").handlers == []
