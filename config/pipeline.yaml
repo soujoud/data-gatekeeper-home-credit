@@ -1,0 +1,61 @@
+project:
+  name: "Automated Data Cleaning & Validation System"
+  domain: "Finance - Credit Risk (Home Credit)"
+
+paths:
+  raw_dir: "data/raw"
+  output_dir: "results"
+  profiling_report: "results/profiling_report.json"
+  cleaned_data: "results/cleaned_data.csv"
+  cleaning_log: "results/cleaning_log.json"
+  validation_report: "results/validation_report.json"
+
+profiler:
+  missing_threshold_warning: 0.40
+  sensitive_keywords:
+    - "GENDER"
+    - "BIRTH"
+    - "INCOME"
+    - "FAMILY"
+    - "EMAIL"
+    - "PHONE"
+    - "IBAN"
+  sentinel_values:
+    - 365243
+    - "XNA"
+
+cleaner:
+  duplicate_threshold: 0.90
+  imputation:
+    numeric_strategy: "knn"
+    knn_neighbors: 5
+    categorical_strategy: "most_frequent"
+  custom_na_values:
+    - "XNA"
+    - "Unknown"
+    - ""
+
+validator:
+  anomaly_contamination: 0.05
+  random_state: 42
+  domain_rules:
+    - name: "positive_income"
+      column: "AMT_INCOME_TOTAL"
+      operator: ">"
+      value: 0
+      severity: "high"
+    - name: "valid_credit_amount"
+      column: "AMT_CREDIT"
+      operator: ">"
+      value: 0
+      severity: "high"
+    - name: "valid_age_days"
+      column: "DAYS_BIRTH"
+      operator: "between"
+      min: -36500
+      max: -6570
+      severity: "critical"
+    - name: "employment_before_birth"
+      type: "cross_column"
+      expression: "DAYS_EMPLOYED >= DAYS_BIRTH"
+      severity: "medium"
