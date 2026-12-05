@@ -1,9 +1,9 @@
-## Description des changements
-- Module concerné :
-- Résumé technique :
+## Description of changes
+- **Module:**
+- **Technical summary:**
 
-## Vérifications avant fusion
-- [ ] Les tests `pytest` passent en local
-- [ ] Aucun fichier brut (`data/raw/`) n'est inclus dans le commit
-- [ ] La configuration est externalisée dans `config/pipeline.yaml`
-- [ ] La documentation (`docs/` ou `README.md`) est à jour
+## Pre-merge checks
+- [ ] `pytest` passes locally
+- [ ] No raw data (`data/raw/`) is included in the commit
+- [ ] Configuration is externalised in `config/pipeline.yaml`
+- [ ] Documentation (`docs/` or `README.md`) is up to date
