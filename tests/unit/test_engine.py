@@ -40,6 +40,7 @@ def test_report_structure(df, report):
         "missing",
         "type_issues",
         "correlations",
+        "findings",
     }
     assert report["dataset"] == {
         "name": "synthetic.csv",

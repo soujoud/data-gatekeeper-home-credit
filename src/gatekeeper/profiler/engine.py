@@ -1,9 +1,10 @@
 """Profiling engine for Module 1.
 
-Builds the statistical part of ``profiling_report.json``: missing values,
-cardinality, per-column statistics and distributions, type-consistency issues
-and the strongest correlations. The result is a plain, JSON-serialisable dict
-and is deterministic (no timestamps). The input DataFrame is never modified.
+Builds ``profiling_report.json``: missing values, cardinality, per-column
+statistics and distributions, type-consistency issues, the strongest
+correlations and the rule-engine findings. The result is a plain,
+JSON-serialisable dict and is deterministic (no timestamps). The input DataFrame
+is never modified.
 
 Optional keys read from the ``profiler`` section of ``config/pipeline.yaml``:
 ``missing_threshold_warning`` (0.40), ``correlation_method`` ("pearson"),
@@ -19,6 +20,7 @@ import pandas as pd
 from pandas.api import types as ptypes
 
 from gatekeeper.profiler.metadata import infer_column_types
+from gatekeeper.profiler.rules import detect_findings
 from gatekeeper.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -232,6 +234,7 @@ def build_profile(
         "missing": missing_summary(columns, n_rows, threshold),
         "type_issues": type_issues(df, meta),
         "correlations": correlation_summary(df, meta, method, top_n),
+        "findings": detect_findings(df, columns, config),
     }
     logger.info("Profiled %d rows and %d columns", n_rows, n_columns)
     return report
