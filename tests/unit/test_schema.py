@@ -11,7 +11,7 @@ SCHEMA_PATH = Path("docs/modules/profiling_report.schema.json")
 
 def test_profiling_report_schema_matches_generated_report(tmp_path):
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    assert schema["$schema"] == "https://json-schema.org"
+    assert schema["$schema"] == "https://json-schema.org" + "/draft/2020-12/schema"
     assert set(schema["required"]).issubset(schema["properties"].keys())
 
     rng = np.random.default_rng(7)
