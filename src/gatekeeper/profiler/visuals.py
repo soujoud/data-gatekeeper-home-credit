@@ -28,6 +28,8 @@ logger = get_logger(__name__)
 MISSING_MAX_ROWS = 500
 MISSING_MAX_COLUMNS = 60
 OUTLIER_TOP_COLUMNS = 12
+OUTLIER_CANDIDATES = 40
+MAX_OUTLIER_CORRELATION = 0.9
 OUTLIER_SAMPLE_ROWS = 50_000
 CORRELATION_MAX_COLUMNS = 30
 ANNOTATE_MAX_COLUMNS = 15
@@ -81,10 +83,45 @@ def plot_missing_heatmap(df: pd.DataFrame, output_path: str | Path) -> Path:
         )
         ax.tick_params(axis="x", labelsize=6)
         ax.set_title(
-            f"Missing values: {len(columns)} of {df.shape[1]} columns have gaps "
-            f"(sample of {len(data)} rows)"
+            f"Missing values: top {len(columns)} of {int((ratios > 0).sum())} "
+            f"columns with gaps (sample of {len(data)} rows)"
         )
     return _save(fig, output_path)
+
+
+def select_outlier_columns(
+    df: pd.DataFrame,
+    report: dict[str, Any],
+    top_n: int = OUTLIER_TOP_COLUMNS,
+    max_correlation: float = MAX_OUTLIER_CORRELATION,
+) -> list[int]:
+    """Positions of the columns with the most IQR outliers.
+
+    A column is skipped when it is almost a copy of one already chosen (absolute
+    correlation at or above ``max_correlation``), so the plot is not filled with
+    near-duplicate columns such as ``*_AVG`` / ``*_MEDI`` / ``*_MODE`` variants.
+    """
+    entries = list(report["columns"].values())
+    ranked = []
+    for position in _numeric_positions(df, report, allow_flags=False):
+        entry = entries[position]
+        stats = entry["stats"]
+        if entry["non_null_count"] and stats and (stats["q3"] - stats["q1"]) > 0:
+            ranked.append((-stats["n_outliers_iqr"] / entry["non_null_count"], position))
+    candidates = [position for _, position in sorted(ranked)[:OUTLIER_CANDIDATES]]
+    if len(candidates) < MIN_CORRELATION_COLUMNS:
+        return candidates[:top_n]
+    sample = df.iloc[:, candidates]
+    if len(sample) > OUTLIER_SAMPLE_ROWS:
+        sample = sample.sample(n=OUTLIER_SAMPLE_ROWS, random_state=42)
+    corr = np.nan_to_num(sample.corr().abs().to_numpy())
+    chosen: list[int] = []
+    for index in range(len(candidates)):
+        if all(corr[index, other] < max_correlation for other in chosen):
+            chosen.append(index)
+        if len(chosen) == top_n:
+            break
+    return [candidates[index] for index in chosen]
 
 
 def plot_outlier_distribution(
@@ -93,20 +130,16 @@ def plot_outlier_distribution(
     """Box plots of the columns with the highest share of IQR outliers.
 
     Values are robust-scaled, ``(x - median) / IQR``, and clipped, so columns
-    with very different units can be compared. Returns None if no column fits.
+    with very different units can be compared. Near-duplicate columns are
+    skipped. Returns None if no column fits.
     """
-    entries = list(report["columns"].values())
-    ranked = []
-    for position in _numeric_positions(df, report, allow_flags=False):
-        entry = entries[position]
-        stats = entry["stats"]
-        if entry["non_null_count"] and stats and (stats["q3"] - stats["q1"]) > 0:
-            ratio = stats["n_outliers_iqr"] / entry["non_null_count"]
-            ranked.append((-ratio, position))
-    if not ranked:
+    positions = select_outlier_columns(df, report)
+    if not positions:
         return None
+    column_names = list(report["columns"])
+    entries = list(report["columns"].values())
     names, arrays = [], []
-    for _, position in sorted(ranked)[:OUTLIER_TOP_COLUMNS]:
+    for position in positions:
         entry = entries[position]
         values = pd.to_numeric(df.iloc[:, position], errors="coerce").dropna()
         if len(values) > OUTLIER_SAMPLE_ROWS:
@@ -114,7 +147,7 @@ def plot_outlier_distribution(
         stats = entry["stats"]
         scaled = (values - stats["median"]) / (stats["q3"] - stats["q1"])
         arrays.append(scaled.clip(-ROBUST_CLIP, ROBUST_CLIP).to_numpy())
-        names.append(list(report["columns"])[position])
+        names.append(column_names[position])
     fig = Figure(figsize=(max(8.0, 0.8 * len(names) + 2), 6))
     ax = fig.subplots()
     boxes = ax.boxplot(arrays, patch_artist=True, flierprops={"markersize": 2})
@@ -139,6 +172,7 @@ def plot_correlation_heatmap(
         return None
     method = report.get("correlations", {}).get("method", "pearson")
     corr = df.iloc[:, positions].corr(method=method)
+    n_candidates = len(corr)
     if len(corr) > CORRELATION_MAX_COLUMNS:
         strength = np.nan_to_num(corr.abs().to_numpy())
         np.fill_diagonal(strength, 0)
@@ -152,7 +186,12 @@ def plot_correlation_heatmap(
         xticklabels=True, yticklabels=True, cbar_kws={"shrink": 0.7},
     )
     ax.tick_params(labelsize=7)
-    ax.set_title(f"Correlation heatmap ({method}, {len(corr)} columns)")
+    shown = (
+        f"{len(corr)} most correlated of {n_candidates}"
+        if len(corr) < n_candidates
+        else f"{len(corr)} columns"
+    )
+    ax.set_title(f"Correlation heatmap ({method}, {shown})")
     return _save(fig, output_path)
 
 

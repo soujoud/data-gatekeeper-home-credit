@@ -26,6 +26,8 @@ def df():
             "DAYS_EMPLOYED": [365243 if i % 5 == 0 else -(500 + i) for i in range(N)],
             "DAYS_BIRTH": [-(9000 + 50 * i) for i in range(N)],
             "AMT_INCOME_TOTAL": [20000.0 + 1000 * i for i in range(N)],
+            "DAYS_LAST_PHONE_CHANGE": [-(10 * i) for i in range(N)],
+            "PHONE_NUMBER": [612345678 + i for i in range(N)],
             "CODE_GENDER": ["F", "M", "XNA", "F"] * (N // 4),
             "FLAG_EMAIL": [0, 1] * (N // 2),
             "contact_email": [f"user{i}@example.com" for i in range(N)],
@@ -87,9 +89,22 @@ def test_sensitive_attributes(findings):
 
 def test_potential_pii_by_values_and_by_name(findings):
     pii = {f["column"] for f in findings if f["type"] == "potential_pii"}
-    assert pii == {"contact_email", "customer_phone"}
+    assert pii == {"contact_email", "customer_phone", "PHONE_NUMBER"}
     (email,) = _of(findings, "contact_email", "potential_pii")
     assert email["detail"] == {"match": "values", "kind": "email"}
+    (phone,) = _of(findings, "customer_phone", "potential_pii")
+    assert phone["detail"] == {"match": "name", "kind": "phone"}
+    assert phone["severity"] == "high"
+
+
+def test_name_only_pii_match_is_medium_severity(findings):
+    (number,) = _of(findings, "PHONE_NUMBER", "potential_pii")
+    assert number["severity"] == "medium"
+    assert number["detail"] == {"match": "name", "keyword": "PHONE"}
+
+
+def test_a_duration_with_phone_in_its_name_is_not_pii(findings):
+    assert not _of(findings, "DAYS_LAST_PHONE_CHANGE", "potential_pii")
 
 
 def test_flag_columns_are_not_pii(findings):

@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from gatekeeper.profiler.engine import build_profile
-from gatekeeper.profiler.visuals import generate_plots
+from gatekeeper.profiler.visuals import generate_plots, select_outlier_columns
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PLOTS = {"missing_heatmap", "outlier_distribution", "correlation_heatmap"}
@@ -79,3 +79,17 @@ def test_wide_dataset_is_limited_and_still_plotted(tmp_path):
     wide = pd.DataFrame(rng.normal(size=(150, 120)), columns=[f"c{i}" for i in range(120)])
     wide = wide.mask(rng.random(wide.shape) < 0.2)
     assert set(_plot(wide, tmp_path)) == PLOTS
+
+
+def test_outlier_selection_skips_near_duplicate_columns():
+    rng = np.random.default_rng(2)
+    n = 300
+    a = rng.normal(0, 1, n)
+    a[:60] = 40
+    b = rng.normal(0, 1, n)
+    b[100:130] = 40
+    data = pd.DataFrame({"a": a, "a_copy": a * 3 + rng.normal(0, 0.01, n), "b": b})
+    report = build_profile(data)
+    names = [list(report["columns"])[p] for p in select_outlier_columns(data, report)]
+    assert len({"a", "a_copy"} & set(names)) == 1
+    assert "b" in names
