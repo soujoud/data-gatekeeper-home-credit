@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "profiling_report",
+  "description": "Output of Module 1 (profiling) of Data Gatekeeper.",
+  "type": "object",
+  "required": [
+    "report_version",
+    "dataset",
+    "columns",
+    "missing",
+    "type_issues",
+    "correlations"
+  ],
+  "properties": {
+    "report_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "dataset": {
+      "type": "object",
+      "required": [
+        "name",
+        "n_rows",
+        "n_columns"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "n_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_columns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "columns": {
+      "type": "object",
+      "description": "One entry per column, keyed by column name.",
+      "additionalProperties": {
+        "$ref": "#/$defs/column"
+      }
+    },
+    "missing": {
+      "type": "object",
+      "required": [
+        "total_ratio",
+        "threshold",
+        "columns_above_threshold"
+      ],
+      "properties": {
+        "total_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "columns_above_threshold": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "type_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "column",
+          "issue"
+        ],
+        "properties": {
+          "column": {
+            "type": "string"
+          },
+          "issue": {
+            "enum": [
+              "mixed_types",
+              "numeric_stored_as_string",
+              "datetime_stored_as_string"
+            ]
+          }
+        }
+      }
+    },
+    "correlations": {
+      "type": "object",
+      "required": [
+        "method",
+        "n_columns",
+        "top_pairs"
+      ],
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "n_columns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "top_pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "columns",
+              "value"
+            ],
+            "properties": {
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Results of the rule engine (rules.py), most severe first. Counts and ratios only, never raw values.",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "description": "Planned: paths of the generated plots (visuals.py).",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "nullable_number": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "column": {
+      "type": "object",
+      "required": [
+        "inferred_type",
+        "semantic_type",
+        "mixed_types",
+        "numeric_stored_as_string",
+        "non_null_count",
+        "n_unique",
+        "missing_count",
+        "missing_ratio",
+        "cardinality",
+        "stats"
+      ],
+      "properties": {
+        "inferred_type": {
+          "enum": [
+            "integer",
+            "float",
+            "boolean",
+            "datetime",
+            "string",
+            "mixed",
+            "empty",
+            "object"
+          ]
+        },
+        "semantic_type": {
+          "enum": [
+            "email",
+            "iban",
+            "phone",
+            "date",
+            "identifier",
+            "amount",
+            "duration_days",
+            "binary_flag",
+            "categorical",
+            "person_name",
+            "free_text",
+            "numeric",
+            "constant",
+            "mixed",
+            "empty",
+            "unknown"
+          ]
+        },
+        "mixed_types": {
+          "type": "boolean"
+        },
+        "numeric_stored_as_string": {
+          "type": "boolean"
+        },
+        "non_null_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_unique": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cardinality": {
+          "enum": [
+            "empty",
+            "constant",
+            "unique",
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "stats": {
+          "type": "object",
+          "description": "Empty for non-numeric columns.",
+          "properties": {
+            "min": {
+              "$ref": "#/$defs/nullable_number"
+            },
+            "max": {
+              "$ref": "#/$defs/nullable_number"
+            },
+            "mean": {
+              "$ref": "#/$defs/nullable_number"
+            },
+            "median": {
+              "$ref": "#/$defs/nullable_number"
+            },
+            "std": {
+              "$ref": "#/$defs/nullable_number"
+            },
+            "q1": {
+              "$ref": "#/$defs/nullable_number"
+            },
+            "q3": {
+              "$ref": "#/$defs/nullable_number"
+            },
+            "n_outliers_iqr": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "histogram": {
+              "type": "object",
+              "required": [
+                "bin_edges",
+                "counts"
+              ],
+              "properties": {
+                "bin_edges": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/nullable_number"
+                  }
+                },
+                "counts": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "top_values": {
+          "type": "array",
+          "description": "Only for categorical, binary_flag and constant columns.",
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "count"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "column",
+        "type",
+        "severity",
+        "detail"
+      ],
+      "properties": {
+        "column": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "sentinel_value",
+            "disguised_missing",
+            "empty_column",
+            "constant_column",
+            "high_missing",
+            "extreme_outliers",
+            "inconsistent_format",
+            "potential_pii",
+            "sensitive_attribute"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "detail": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
