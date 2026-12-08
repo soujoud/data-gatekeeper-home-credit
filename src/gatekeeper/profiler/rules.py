@@ -33,6 +33,9 @@ MAX_FORMATS = 10
 MIN_FORMATS = 2
 DOMINANT_FORMAT_SHARE = 0.95
 PII_SEMANTICS = ("email", "iban", "phone")
+VALUE_PII_SEMANTICS = ("email", "iban")
+# A column name such as DAYS_LAST_PHONE_CHANGE is not a phone number.
+NON_PII_SEMANTICS = ("duration_days", "amount", "date", "constant", "empty")
 FORMAT_SEMANTICS = ("phone", "identifier", "iban")
 DEFAULT_PII_KEYWORDS = frozenset({"EMAIL", "PHONE", "IBAN", "SSN", "PASSPORT"})
 DEFAULT_SENSITIVE_KEYWORDS = frozenset(
@@ -185,12 +188,12 @@ def _identity_findings(
     findings = []
     pii_names = sorted(tokens & settings.pii_keywords)
     if semantic in PII_SEMANTICS:
-        findings.append(
-            _finding(name, "potential_pii", "high", {"match": "values", "kind": semantic})
-        )
-    elif pii_names:
-        detail = {"match": "name", "keyword": pii_names[0]}
+        match = "values" if semantic in VALUE_PII_SEMANTICS else "name"
+        detail = {"match": match, "kind": semantic}
         findings.append(_finding(name, "potential_pii", "high", detail))
+    elif pii_names and semantic not in NON_PII_SEMANTICS:
+        detail = {"match": "name", "keyword": pii_names[0]}
+        findings.append(_finding(name, "potential_pii", "medium", detail))
     sensitive_names = sorted(tokens & settings.sensitive_keywords)
     if sensitive_names:
         detail = {"match": "name", "keyword": sensitive_names[0]}
