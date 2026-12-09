@@ -1,0 +1,92 @@
+{
+  "report_version": "1.0",
+  "dataset": {
+    "name": "application_train",
+    "n_rows": 307511,
+    "n_columns": 122
+  },
+  "missing_summary": {
+    "total_ratio": 0.243959,
+    "threshold": 0.4,
+    "n_columns_above_threshold": 49,
+    "top_10_missing_columns": [
+      "OWN_CAR_AGE",
+      "EXT_SOURCE_1",
+      "APARTMENTS_AVG",
+      "BASEMENTAREA_AVG",
+      "YEARS_BEGINEXPLUATATION_AVG",
+      "YEARS_BUILD_AVG",
+      "COMMONAREA_AVG",
+      "ELEVATORS_AVG",
+      "ENTRANCES_AVG",
+      "FLOORSMAX_AVG"
+    ]
+  },
+  "type_issues": [],
+  "top_5_correlations": [
+    {
+      "columns": [
+        "DAYS_EMPLOYED",
+        "FLAG_EMP_PHONE"
+      ],
+      "value": -0.999755
+    },
+    {
+      "columns": [
+        "YEARS_BUILD_AVG",
+        "YEARS_BUILD_MEDI"
+      ],
+      "value": 0.998495
+    },
+    {
+      "columns": [
+        "OBS_30_CNT_SOCIAL_CIRCLE",
+        "OBS_60_CNT_SOCIAL_CIRCLE"
+      ],
+      "value": 0.99849
+    },
+    {
+      "columns": [
+        "FLOORSMIN_AVG",
+        "FLOORSMIN_MEDI"
+      ],
+      "value": 0.997241
+    },
+    {
+      "columns": [
+        "FLOORSMAX_AVG",
+        "FLOORSMAX_MEDI"
+      ],
+      "value": 0.997034
+    }
+  ],
+  "findings_count_by_type": {
+    "sentinel_value": 2,
+    "disguised_missing": 2,
+    "sensitive_attribute": 5,
+    "extreme_outliers": 7,
+    "high_missing": 49
+  },
+  "sample_high_severity_findings": [
+    {
+      "column": "DAYS_EMPLOYED",
+      "type": "sentinel_value",
+      "severity": "high",
+      "detail": {
+        "value": 365243,
+        "count": 55374,
+        "ratio": 0.180072
+      }
+    },
+    {
+      "column": "ORGANIZATION_TYPE",
+      "type": "disguised_missing",
+      "severity": "high",
+      "detail": {
+        "value": "XNA",
+        "count": 55374,
+        "ratio": 0.180072
+      }
+    }
+  ]
+}

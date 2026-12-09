@@ -1,80 +1,34 @@
-# Automated Data Cleaning & Validation System
+# Automated Data Cleaning & Validation System (`data-gatekeeper-home-credit`)
 
-An end-to-end backend **data gatekeeper** that automatically profiles, cleans, and validates raw datasets before they enter downstream analytics or machine learning pipelines.
+Config-driven, reproducible data-quality and preparation pipeline built for the **Home Credit Default Risk** dataset.
 
-* **Programme:** CadetX Virtual Work Experience (Independent Track)
-* **Primary Domain:** Finance & Credit Risk (*Home Credit Default Risk*)
-* **Design Principle:** Domain-agnostic core driven by YAML configuration (`config/pipeline.yaml`).
+## Project Status
 
----
+| Module | Package | Status | Highlights |
+| :--- | :--- | :--- | :--- |
+| **Module 1 — Advanced Data Profiling & Metadata Intelligence** | `gatekeeper.profiler` | **Complete (95 unit tests passing)** | Physical & semantic type inference, rule engine (`65 findings` on `application_train.csv`), headless diagnostic plots, strict JSON report (`docs/modules/profiling_report.schema.json`), and CLI (`python -m gatekeeper profile`). |
+| **Module 2 — Intelligent Data Cleaning & Transformation** | `gatekeeper.cleaner` | Planned | Sentinel replacement, KNN/categorical imputation, fuzzy deduplication (`rapidfuzz`), audit log (`cleaning_log.json`), and quality scoring. |
+| **Module 3 — Schema & Domain Validation + Anomaly Detection** | `gatekeeper.validator` | Planned | Business rule checks, cross-column invariants, Isolation Forest outlier detection, and validation report (`validation_report.json`). |
 
-## Pipeline Architecture
+## Quickstart — Run Module 1 Profiler
 
-```text
-[Raw Dataset] ──▶ [1. Profiler] ──▶ [2. Cleaner] ──▶ [3. Validator] ──▶ [Clean Data & JSON Reports]
-```
-
-| Module | Core Responsibilities | Output Artifacts |
-| :--- | :--- | :--- |
-| **1. Profiler** | Type & semantic inference (`DAYS_*`, IDs), sensitive attribute / PII flagging, missing-value matrix, and automated backend plots. | `profiling_report.json` + charts |
-| **2. Cleaner** | Sentinel handling (`365243`, `XNA`), statistical & ML imputation (`KNNImputer`), fuzzy deduplication (`rapidfuzz`), and quality delta scoring. | `cleaned_data.csv` + `cleaning_log.json` |
-| **3. Validator** | Financial domain rules, ML anomaly detection (`IsolationForest`, `LOF`, `MLPRegressor`), and NLP column classification. | `validation_report.json` |
-| **4. Automate** | Single-command CLI (`pipeline.py`), YAML configuration, structured logging, `pytest` suite, and Docker containerisation. | Production CLI + Docker image |
-
----
-
-## Repository Structure
-
-```text
-data-gatekeeper-home-credit/
-├── .github/
-│   ├── workflows/ci.yml           # Automated linting (ruff) and testing (pytest)
-│   └── pull_request_template.md   # PR review checklist
-├── config/
-│   └── pipeline.yaml              # Pipeline thresholds and domain validation rules
-├── docs/
-│   ├── presentations/             # Slide decks for mentor presentations
-│   └── project_description.md     # Initial project scoping and domain rationale
-├── scripts/
-│   └── download_data.py           # Kaggle API download helper (creates data/raw/)
-├── src/gatekeeper/
-│   ├── profiler/                  # Module 1: Metadata & profiling engine
-│   ├── cleaner/                   # Module 2: Imputation, deduplication & scoring
-│   ├── validator/                 # Module 3: Rule engine & AI anomaly detection
-│   └── utils/                     # Shared config loader and logging utilities
-├── tests/
-│   ├── fixtures/                  # Lightweight synthetic CSVs for CI and unit tests
-│   └── unit/                      # Unit test suite
-├── .gitignore
-├── LICENSE
-├── pytest.ini
-├── README.md
-├── requirements.txt
-└── requirements-dev.txt
-```
-
----
-
-## Quickstart
-
-### 1. Local Setup
 ```bash
-git clone https://github.com
-cd data-gatekeeper-home-credit
+# 1. Install dependencies
+pip install -r requirements.txt
 
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
+# 2. Run unit test suite (95 tests)
+PYTHONPATH=src pytest -v
+
+# 3. Profile a CSV dataset (writes results/profiling_report.json + results/plots/*.png)
+PYTHONPATH=src python -m gatekeeper profile \
+  --input data/raw/application_train.csv \
+  --output results/profiling_report.json \
+  --plots-dir results/plots \
+  --config config/pipeline.yaml
 ```
 
-### 2. Data Preparation
-Raw Kaggle files are excluded from version control. Download the *Home Credit Default Risk* dataset into `data/raw/` via the provided helper script (requires `~/.kaggle/kaggle.json`):
-```bash
-python scripts/download_data.py
-```
+## Documentation & Benchmark Results
 
-### 3. Quality Checks & Tests
-```bash
-ruff check .
-pytest
-```
+* **Module 1 Technical Guide & Function Signatures:** [`docs/module1_profiler.md`](docs/module1_profiler.md)
+* **JSON Output Contract (Draft 2020-12 Schema):** [`docs/modules/profiling_report.schema.json`](docs/modules/profiling_report.schema.json)
+* **Full Home Credit Benchmark (`307,511 × 122`) & Diagnostic Plots:** [`examples/module1_home_credit/`](examples/module1_home_credit/README.md)
