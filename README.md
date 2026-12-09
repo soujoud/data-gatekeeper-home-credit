@@ -9,6 +9,7 @@ Config-driven, reproducible data-quality and preparation pipeline built for the 
 | **Module 1 — Advanced Data Profiling & Metadata Intelligence** | `gatekeeper.profiler` | **Complete (95 unit tests passing)** | Physical & semantic type inference, rule engine (`65 findings` on `application_train.csv`), headless diagnostic plots, strict JSON report (`docs/modules/profiling_report.schema.json`), and CLI (`python -m gatekeeper profile`). |
 | **Module 2 — Intelligent Data Cleaning & Transformation** | `gatekeeper.cleaner` | Planned | Sentinel replacement, KNN/categorical imputation, fuzzy deduplication (`rapidfuzz`), audit log (`cleaning_log.json`), and quality scoring. |
 | **Module 3 — Schema & Domain Validation + Anomaly Detection** | `gatekeeper.validator` | Planned | Business rule checks, cross-column invariants, Isolation Forest outlier detection, and validation report (`validation_report.json`). |
+| **Module 4 — Integration, Orchestration & Production Engineering** | `gatekeeper` (`pipeline.py`) | In Progress (Foundations Ready) | YAML config (`config/pipeline.yaml`), logging, CI (`ruff` + `pytest`), unified CLI (`python pipeline.py --input ... --output ...`), data versioning, and Docker containerisation. |
 
 ## Quickstart — Run Module 1 Profiler
 
