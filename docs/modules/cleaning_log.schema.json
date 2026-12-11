@@ -1,11 +1,16 @@
 {
-  "$schema": "https://json-schema.org",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com",
   "title": "Gatekeeper Module 2 Cleaning Log",
   "description": "Strict JSON contract emitted by gatekeeper.cleaner alongside cleaned_data.csv.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["module", "summary", "quality", "steps"],
+  "required": [
+    "module",
+    "summary",
+    "quality",
+    "steps"
+  ],
   "properties": {
     "module": {
       "type": "string",
@@ -24,19 +29,45 @@
         "quality_delta"
       ],
       "properties": {
-        "rows_before": { "type": "integer", "minimum": 0 },
-        "rows_after": { "type": "integer", "minimum": 0 },
-        "columns_before": { "type": "integer", "minimum": 0 },
-        "columns_after": { "type": "integer", "minimum": 0 },
-        "score_before": { "type": "number", "minimum": 0, "maximum": 100 },
-        "score_after": { "type": "number", "minimum": 0, "maximum": 100 },
-        "quality_delta": { "type": "number" }
+        "rows_before": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows_after": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "columns_before": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "columns_after": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "score_before": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "score_after": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "quality_delta": {
+          "type": "number"
+        }
       }
     },
     "quality": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["score_before", "score_after", "quality_delta"]
+      "required": [
+        "score_before",
+        "score_after",
+        "quality_delta"
+      ]
     },
     "steps": {
       "type": "array",
@@ -44,9 +75,13 @@
       "items": {
         "type": "object",
         "additionalProperties": true,
-        "required": ["step"],
+        "required": [
+          "step"
+        ],
         "properties": {
-          "step": { "type": "string" }
+          "step": {
+            "type": "string"
+          }
         }
       }
     }
