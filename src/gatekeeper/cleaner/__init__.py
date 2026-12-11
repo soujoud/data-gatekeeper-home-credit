@@ -1,5 +1,10 @@
 """Module 2: Intelligent Data Cleaning & Transformation package."""
 
+from gatekeeper.cleaner.api import (
+    clean_dataframe,
+    clean_file,
+    write_cleaning_outputs,
+)
 from gatekeeper.cleaner.cleaning import (
     normalize_columns,
     remove_duplicates,
@@ -14,8 +19,11 @@ from gatekeeper.cleaner.scoring import (
     compare_quality_scores,
     compute_quality_score,
 )
+from gatekeeper.cleaner.transform import transform_features
 
 __all__ = [
+    "clean_dataframe",
+    "clean_file",
     "compare_quality_scores",
     "compute_quality_score",
     "evaluate_schema_compliance",
@@ -24,4 +32,6 @@ __all__ = [
     "normalize_columns",
     "remove_duplicates",
     "replace_sentinels",
+    "transform_features",
+    "write_cleaning_outputs",
 ]

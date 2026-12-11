@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org",
+  "$id": "https://github.com",
+  "title": "Gatekeeper Module 2 Cleaning Log",
+  "description": "Strict JSON contract emitted by gatekeeper.cleaner alongside cleaned_data.csv.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["module", "summary", "quality", "steps"],
+  "properties": {
+    "module": {
+      "type": "string",
+      "const": "gatekeeper.cleaner"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows_before",
+        "rows_after",
+        "columns_before",
+        "columns_after",
+        "score_before",
+        "score_after",
+        "quality_delta"
+      ],
+      "properties": {
+        "rows_before": { "type": "integer", "minimum": 0 },
+        "rows_after": { "type": "integer", "minimum": 0 },
+        "columns_before": { "type": "integer", "minimum": 0 },
+        "columns_after": { "type": "integer", "minimum": 0 },
+        "score_before": { "type": "number", "minimum": 0, "maximum": 100 },
+        "score_after": { "type": "number", "minimum": 0, "maximum": 100 },
+        "quality_delta": { "type": "number" }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["score_before", "score_after", "quality_delta"]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["step"],
+        "properties": {
+          "step": { "type": "string" }
+        }
+      }
+    }
+  }
+}
