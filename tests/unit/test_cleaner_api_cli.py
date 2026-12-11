@@ -13,7 +13,6 @@ from gatekeeper.cli import main
 from gatekeeper.profiler.api import profile_dataframe
 from gatekeeper.utils.config_loader import load_config
 
-FIXTURE_CSV = Path("tests/fixtures/credit_sample.csv")
 SCHEMA_PATH = Path("docs/modules/cleaning_log.schema.json")
 
 
@@ -60,10 +59,12 @@ def test_clean_dataframe_improves_quality_and_matches_schema() -> None:
 
 
 def test_clean_file_and_cli(tmp_path: Path) -> None:
+    raw_csv = tmp_path / "raw_sample.csv"
+    _sample_dirty_df().to_csv(raw_csv, index=False)
     out_csv = tmp_path / "cleaned_data.csv"
     out_log = tmp_path / "cleaning_log.json"
 
-    df_out, log_out = clean_file(FIXTURE_CSV, out_csv, out_log)
+    df_out, log_out = clean_file(raw_csv, out_csv, out_log)
     assert out_csv.is_file()
     assert out_log.is_file()
     assert len(df_out) == len(pd.read_csv(out_csv))
@@ -75,7 +76,7 @@ def test_clean_file_and_cli(tmp_path: Path) -> None:
         [
             "clean",
             "--input",
-            str(FIXTURE_CSV),
+            str(raw_csv),
             "--output-data",
             str(cli_csv),
             "--output-log",
