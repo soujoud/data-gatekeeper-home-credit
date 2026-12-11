@@ -10,7 +10,7 @@ import pandas as pd
 
 from gatekeeper.cleaner import clean_dataframe, clean_file
 from gatekeeper.cli import main
-from gatekeeper.profiler import profile
+from gatekeeper.profiler.api import profile_dataframe
 from gatekeeper.utils.config_loader import load_config
 
 FIXTURE_CSV = Path("tests/fixtures/credit_sample.csv")
@@ -42,7 +42,7 @@ def test_clean_dataframe_improves_quality_and_matches_schema() -> None:
     cfg = load_config()
     raw_df = _sample_dirty_df()
     raw_snapshot = raw_df.copy(deep=True)
-    profiling_report = profile(raw_df, cfg, make_plots=False)
+    profiling_report = profile_dataframe(raw_df, cfg)
 
     cleaned_df, log = clean_dataframe(raw_df, cfg, profiling_report=profiling_report)
 
