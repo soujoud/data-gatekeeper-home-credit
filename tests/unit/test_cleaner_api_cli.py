@@ -20,7 +20,7 @@ SCHEMA_PATH = Path("docs/modules/cleaning_log.schema.json")
 def _sample_dirty_df() -> pd.DataFrame:
     return pd.DataFrame(
         {
-            "SK_ID_CURR": list((101, 102, 103, 103)),
+            "SK_ID_CURR": [101, 102, 103, 103],
             "CODE_GENDER": ["f", "XNA", "m", "m"],
             "AMT_INCOME_TOTAL": [120000.0, None, 180000.0, 180000.0],
             "AMT_CREDIT": [360000.0, 450000.0, 540000.0, 540000.0],
