@@ -60,11 +60,18 @@ def impute_missing_values(
                 applied_num_strategy = "median"
                 filled = imputer.fit_transform(num_data)
             else:
+                from joblib import Parallel, cpu_count, delayed
+
                 imputer = KNNImputer(n_neighbors=effective_k)
                 if len(num_data) > max_ml_rows:
                     sample = num_data.sample(n=max_ml_rows, random_state=random_state)
                     imputer.fit(sample)
-                    filled = imputer.transform(num_data)
+                    n_chunks = max(1, cpu_count())
+                    chunks = np.array_split(np.arange(len(num_data)), n_chunks)
+                    parts = Parallel(n_jobs=n_chunks)(
+                        delayed(imputer.transform)(num_data.iloc[c]) for c in chunks
+                    )
+                    filled = np.vstack(parts)
                 else:
                     filled = imputer.fit_transform(num_data)
         elif num_strategy in {"iterative", "regression"}:
