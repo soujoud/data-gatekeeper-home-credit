@@ -46,3 +46,4 @@ PYTHONPATH=src python -m gatekeeper clean \
 * **Module 2 Technical Guide & Function Signatures:** [`docs/module2_cleaner.md`](docs/module2_cleaner.md)
 * **Cleaning Log Output Contract (JSON Schema):** [`docs/modules/cleaning_log.schema.json`](docs/modules/cleaning_log.schema.json)
 * **Full Home Credit Benchmark (`307,511 × 122`) & Diagnostic Plots:** [`examples/module1_home_credit/`](examples/module1_home_credit/README.md)
+* **Full Home Credit Module 2 Cleaning Benchmark (`90.98 -> 99.73` quality score):** [`examples/module2_home_credit/`](examples/module2_home_credit/)

@@ -1,0 +1,160 @@
+{
+  "module": "gatekeeper.cleaner",
+  "summary": {
+    "rows_before": 307511,
+    "rows_after": 307378,
+    "columns_before": 122,
+    "columns_after": 126,
+    "score_before": 90.98,
+    "score_after": 99.73,
+    "quality_delta": 8.75
+  },
+  "quality": {
+    "score_before": 90.98,
+    "score_after": 99.73,
+    "quality_delta": 8.75,
+    "before_breakdown": {
+      "overall_score": 90.98,
+      "dimensions": {
+        "completeness": 75.31,
+        "uniqueness": 100.0,
+        "validity": 99.61,
+        "consistency": 98.28
+      },
+      "row_count": 307511,
+      "column_count": 122
+    },
+    "after_breakdown": {
+      "overall_score": 99.73,
+      "dimensions": {
+        "completeness": 100.0,
+        "uniqueness": 100.0,
+        "validity": 100.0,
+        "consistency": 98.18
+      },
+      "row_count": 307378,
+      "column_count": 122
+    }
+  },
+  "steps": [
+    {
+      "step": "replace_sentinels",
+      "total_replaced": 110755,
+      "columns_affected": {
+        "SK_ID_CURR": 1,
+        "CODE_GENDER": 4,
+        "NAME_FAMILY_STATUS": 2,
+        "DAYS_EMPLOYED": 55374,
+        "ORGANIZATION_TYPE": 55374
+      }
+    },
+    {
+      "step": "normalize_columns",
+      "columns_normalized": [],
+      "n_columns_normalized": 0
+    },
+    {
+      "step": "remove_duplicates",
+      "rows_before": 307511,
+      "rows_after": 307378,
+      "exact_duplicates_removed": 0,
+      "fuzzy_duplicates_removed": 133,
+      "total_duplicates_removed": 133,
+      "fuzzy_threshold": 0.9
+    },
+    {
+      "step": "impute_missing_values",
+      "numeric_strategy": "knn",
+      "categorical_strategy": "most_frequent",
+      "missing_cells_before": 9259039,
+      "missing_cells_after": 1,
+      "cells_imputed": 9259038,
+      "imputed_by_column": {
+        "AMT_ANNUITY": 12,
+        "AMT_GOODS_PRICE": 278,
+        "DAYS_EMPLOYED": 55335,
+        "OWN_CAR_AGE": 202849,
+        "CNT_FAM_MEMBERS": 2,
+        "EXT_SOURCE_1": 173294,
+        "EXT_SOURCE_2": 660,
+        "EXT_SOURCE_3": 60940,
+        "APARTMENTS_AVG": 155988,
+        "BASEMENTAREA_AVG": 179863,
+        "YEARS_BEGINEXPLUATATION_AVG": 149936,
+        "YEARS_BUILD_AVG": 204400,
+        "COMMONAREA_AVG": 214773,
+        "ELEVATORS_AVG": 163816,
+        "ENTRANCES_AVG": 154755,
+        "FLOORSMAX_AVG": 152948,
+        "FLOORSMIN_AVG": 208555,
+        "LANDAREA_AVG": 182511,
+        "LIVINGAPARTMENTS_AVG": 210107,
+        "LIVINGAREA_AVG": 154278,
+        "NONLIVINGAPARTMENTS_AVG": 213421,
+        "NONLIVINGAREA_AVG": 169608,
+        "APARTMENTS_MODE": 155988,
+        "BASEMENTAREA_MODE": 179863,
+        "YEARS_BEGINEXPLUATATION_MODE": 149936,
+        "YEARS_BUILD_MODE": 204400,
+        "COMMONAREA_MODE": 214773,
+        "ELEVATORS_MODE": 163816,
+        "ENTRANCES_MODE": 154755,
+        "FLOORSMAX_MODE": 152948,
+        "FLOORSMIN_MODE": 208555,
+        "LANDAREA_MODE": 182511,
+        "LIVINGAPARTMENTS_MODE": 210107,
+        "LIVINGAREA_MODE": 154278,
+        "NONLIVINGAPARTMENTS_MODE": 213421,
+        "NONLIVINGAREA_MODE": 169608,
+        "APARTMENTS_MEDI": 155988,
+        "BASEMENTAREA_MEDI": 179863,
+        "YEARS_BEGINEXPLUATATION_MEDI": 149936,
+        "YEARS_BUILD_MEDI": 204400,
+        "COMMONAREA_MEDI": 214773,
+        "ELEVATORS_MEDI": 163816,
+        "ENTRANCES_MEDI": 154755,
+        "FLOORSMAX_MEDI": 152948,
+        "FLOORSMIN_MEDI": 208555,
+        "LANDAREA_MEDI": 182511,
+        "LIVINGAPARTMENTS_MEDI": 210107,
+        "LIVINGAREA_MEDI": 154278,
+        "NONLIVINGAPARTMENTS_MEDI": 213421,
+        "NONLIVINGAREA_MEDI": 169608,
+        "TOTALAREA_MODE": 148360,
+        "OBS_30_CNT_SOCIAL_CIRCLE": 1016,
+        "DEF_30_CNT_SOCIAL_CIRCLE": 1016,
+        "OBS_60_CNT_SOCIAL_CIRCLE": 1016,
+        "DEF_60_CNT_SOCIAL_CIRCLE": 1016,
+        "DAYS_LAST_PHONE_CHANGE": 1,
+        "AMT_REQ_CREDIT_BUREAU_HOUR": 41502,
+        "AMT_REQ_CREDIT_BUREAU_DAY": 41502,
+        "AMT_REQ_CREDIT_BUREAU_WEEK": 41502,
+        "AMT_REQ_CREDIT_BUREAU_MON": 41502,
+        "AMT_REQ_CREDIT_BUREAU_QRT": 41502,
+        "AMT_REQ_CREDIT_BUREAU_YEAR": 41502,
+        "CODE_GENDER": 4,
+        "NAME_TYPE_SUITE": 1292,
+        "NAME_FAMILY_STATUS": 2,
+        "OCCUPATION_TYPE": 96334,
+        "ORGANIZATION_TYPE": 55335,
+        "FONDKAPREMONT_MODE": 210207,
+        "HOUSETYPE_MODE": 154225,
+        "WALLSMATERIAL_MODE": 156269,
+        "EMERGENCYSTATE_MODE": 145686
+      }
+    },
+    {
+      "step": "transform_features",
+      "created_features": [
+        "AGE_YEARS",
+        "EMPLOYED_YEARS",
+        "CREDIT_INCOME_RATIO",
+        "ANNUITY_INCOME_RATIO"
+      ],
+      "scaling": "none",
+      "scaled_columns_count": 0,
+      "encoding": "none",
+      "encoded_columns": []
+    }
+  ]
+}
